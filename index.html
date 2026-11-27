@@ -174,7 +174,7 @@ mk('a-plane',{width:5.5,height:3.1,position:'0 2.1 0.02',material:flat('#050a12'
 var vp=mk('a-plane',{width:5.2,height:2.925,position:'0 2.1 0.04',material:flat('#ffffff')},fg);
 vp.addEventListener('loaded',function(){var t=new THREE.VideoTexture(vid);if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;var m=vp.getObject3D('mesh');m.material.map=t;m.material.needsUpdate=true});
 var poster=mk('a-plane',{width:5.2,height:2.925,position:'0 2.1 0.05',material:flat('#0b2545')},fg);
-function setPoster(src){if(!src){poster.setAttribute('material',flat('#0b2545'));return}var im=new Image();im.onload=function(){poster.setAttribute('material',{shader:'flat',src:im})};im.src=src}
+function setPoster(src){if(!src){poster.setAttribute('material',flat('#0b2545'));return}var im=new Image();im.onload=function(){poster.setAttribute('material',{shader:'flat',color:'#ffffff',src:im})};im.src=src}
 cplane(fg,5.6,0.36,'0 3.76 0.03',1680,108,function(x,w,h){x.fillStyle='#1b3a6b';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 64px Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(C.title,w/2,h/2)});
 cplane(fg,5.6,0.3,'0 0.4 0.03',1680,90,function(x,w,h){x.fillStyle='#1b3a6b';x.fillRect(0,0,w,h);x.fillStyle='#9cc7f2';x.font='42px Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Tekan PLAY untuk memutar video, lalu ikuti lorong labirin',w/2,h/2)});
 
@@ -214,7 +214,7 @@ walls.forEach(function(w,k){
 /* ---------- Panel slide ---------- */
 function fitImg(ent,src){
   var im=new Image();
-  im.onload=function(){var r=im.naturalWidth/im.naturalHeight,w=3.4,h=w/r;if(h>2.02){h=2.02;w=h*r}ent.setAttribute('width',w);ent.setAttribute('height',h);ent.setAttribute('material',{shader:'flat',src:im})};
+  im.onload=function(){var r=im.naturalWidth/im.naturalHeight,w=3.4,h=w/r;if(h>2.02){h=2.02;w=h*r}ent.setAttribute('width',w);ent.setAttribute('height',h);ent.setAttribute('material',{shader:'flat',color:'#ffffff',src:im})};
   im.src=src;
 }
 var NAV=[{n:'Layar',x:HX,z:HZ+3.4,yaw:0}];
