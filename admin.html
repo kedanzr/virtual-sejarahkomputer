@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - Virtual Computer History Room</title>
+<script src="content.js"></script>
+<style>
+:root{--navy:#0b2545;--blue:#2f7fd6;--line:#d3dbe4}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eef2f6;color:#1d2b3a}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}
+main{max-width:980px;margin:0 auto;padding:16px}
+.note{background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;padding:10px 14px;font-size:14px;line-height:1.5;margin-bottom:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:600;margin:8px 0 3px}
+input[type=text],textarea{width:100%;padding:8px;border:1px solid #b9c5d2;border-radius:6px;font:inherit;font-size:14px}
+textarea{min-height:92px;resize:vertical}
+button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:8px;padding:8px 14px;background:var(--blue);color:#fff;cursor:pointer}
+button.g{background:#e3e9f0;color:#1d2b3a}button.r{background:#c0392b}
+.items{display:grid;gap:10px;margin-top:8px}
+.item{display:grid;grid-template-columns:120px 1fr;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.item img{width:120px;height:72px;object-fit:contain;background:#0a1522;border-radius:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.small{font-size:12px;color:#5b6b7c}
+@media(max-width:600px){.item{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin: Virtual Computer History Room</h1>
+  <div class="acts">
+    <button id="save">Simpan &amp; pratinjau</button>
+    <button id="dl" class="g">Unduh content.js</button>
+    <button id="reset" class="g">Reset ke bawaan</button>
+  </div>
+</header>
+<main>
+  <div class="note">
+    Halaman ini hanya <b>editor</b>: perubahan tersimpan di browser ini untuk pratinjau, tidak mengubah situs di server.
+    Agar perubahan tampil untuk semua orang, klik <b>Unduh content.js</b>, ganti file <code>content.js</code> di proyek, lalu commit/upload ulang.
+    Setiap slide ditempatkan berurutan di sepanjang galeri. Gambar yang diunggah di sini disisipkan langsung ke <code>content.js</code> (dikompres). Video tidak disisipkan: simpan file MP4 di <code>assets/videos/</code> lalu isi alamatnya.
+  </div>
+  <div id="app"></div>
+</main>
+<script>
+(function(){
+var KEY='vchr_content_v1',S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=JSON.parse(JSON.stringify(window.ROOM_CONTENT));
+var app=document.getElementById('app');
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function inp(path,label,val,type){
+  return '<label>'+label+'</label>'+(type==='ta'?'<textarea data-p="'+path+'">'+esc(val)+'</textarea>':'<input type="text" data-p="'+path+'" value="'+esc(val)+'">');
+}
+function imgSrcView(src){return src&&src.indexOf('data:')===0?'(gambar tertanam di content.js)':src}
+function render(){
+  var h='<section><h2>Judul ruangan</h2>'+inp('title','Judul',S.title)+inp('subtitle','Subjudul',S.subtitle)+inp('intro','Pengantar di layar awal',S.intro,'ta')+'</section>';
+  S.walls.forEach(function(w,i){
+    h+='<section><h2>Slide '+(i+1)+' <span class="acts" style="display:inline-flex;margin-left:10px"><button class="g" data-mv="'+i+'" data-dir="-1">↑ Naik</button><button class="g" data-mv="'+i+'" data-dir="1">↓ Turun</button><button class="r" data-delw="'+i+'">Hapus slide</button></span></h2>'+inp('walls.'+i+'.label','Label periode',w.label)+inp('walls.'+i+'.title','Judul teknologi',w.title)+inp('walls.'+i+'.example','Perangkat atau contoh (maks. 2 baris)',w.example)+inp('walls.'+i+'.text','Penjelasan singkat (disarankan maks. 60 kata)',w.text,'ta')+'<label>Gambar (gambar pertama tampil lebih dulu; jika lebih dari satu muncul panah geser)</label><div class="items">';
+    (w.images||[]).forEach(function(im,j){
+      h+='<div class="item"><img src="'+esc(im.src)+'" alt=""><div>'+
+        '<label>Alamat gambar</label><input type="text" data-p="walls.'+i+'.images.'+j+'.src" value="'+esc(imgSrcView(im.src))+'"'+(im.src&&im.src.indexOf('data:')===0?' readonly':'')+'>'+
+        '<label>Keterangan</label><input type="text" data-p="walls.'+i+'.images.'+j+'.caption" value="'+esc(im.caption)+'">'+
+        '<div class="acts"><label class="g" style="margin:0"><input type="file" accept="image/*" data-up="walls.'+i+'.images.'+j+'.src"></label><button class="r" data-del="walls.'+i+'.images" data-j="'+j+'">Hapus</button></div></div></div>';
+    });
+    h+='</div><div class="acts"><button class="g" data-add="walls.'+i+'.images">+ Tambah gambar</button></div></section>';
+  });
+  h+='<div class="acts" style="margin-bottom:16px"><button data-addw="1">+ Tambah slide</button><span class="small">Slide muncul berurutan di sepanjang galeri (maksimal 14).</span></div>';
+  h+='<section><h2>Video layar depan</h2><div class="small">Boleh file MP4 (H.264) atau link YouTube; video YouTube tampil di jendela pemutar saat PLAY ditekan. Video tidak berjalan otomatis; pengunjung memilih video lewat daftar jika lebih dari satu.</div><div class="items">';
+  S.videos.forEach(function(v,j){
+    h+='<div class="item"><img src="'+esc(v.poster)+'" alt=""><div>'+inp('videos.'+j+'.title','Judul video',v.title)+inp('videos.'+j+'.src','Alamat video: file MP4 (assets/videos/nama.mp4) atau link YouTube',v.src)+
+      inp('videos.'+j+'.poster','Gambar sampul (poster)',v.poster&&v.poster.indexOf('data:')===0?'(gambar tertanam)':v.poster)+
+      '<div class="acts"><label class="g" style="margin:0">Pilih file MP4 <input type="file" accept="video/mp4" data-vf="'+j+'"></label><label class="g" style="margin:0">Unggah sampul <input type="file" accept="image/*" data-up="videos.'+j+'.poster"></label><button class="r" data-del="videos" data-j="'+j+'">Hapus</button></div></div></div>';
+  });
+  h+='</div><div class="acts"><button class="g" data-add="videos">+ Tambah video</button></div></section>';
+  app.innerHTML=h;
+}
+function ref(path){var a=path.split('.'),o=S;for(var i=0;i<a.length-1;i++)o=o[a[i]];return [o,a[a.length-1]]}
+app.addEventListener('input',function(e){var p=e.target.dataset.p;if(!p||e.target.readOnly)return;var r=ref(p);if(e.target.value.charAt(0)==='('&&/tertanam/.test(e.target.value))return;r[0][r[1]]=e.target.value});
+app.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.dataset.addw){if(S.walls.length>=14){alert('Maksimal 14 slide.');return}S.walls.push({label:'TOPIK BARU  •  Periode',title:'Judul slide',example:'Perangkat: ',text:'Tulis penjelasan singkat di sini.',images:[{src:'assets/images/',caption:''}]});render();window.scrollTo(0,document.body.scrollHeight);return}
+  if(t.dataset.delw){if(S.walls.length<=1){alert('Minimal 1 slide.');return}if(confirm('Hapus slide ini?')){S.walls.splice(+t.dataset.delw,1);render()}return}
+  if(t.dataset.mv){var i=+t.dataset.mv,j=i+ +t.dataset.dir;if(j>=0&&j<S.walls.length){var x=S.walls[i];S.walls[i]=S.walls[j];S.walls[j]=x;render()}return}
+  if(t.dataset.add){var r=ref(t.dataset.add+'.x'),arr=r[0];arr.push(t.dataset.add==='videos'?{title:'Video baru',src:'assets/videos/',poster:'assets/images/poster.png'}:{src:'assets/images/',caption:''});render()}
+  if(t.dataset.del){var a=ref(t.dataset.del+'.x')[0];if(confirm('Hapus item ini?')){a.splice(+t.dataset.j,1);render()}}
+});
+function shrink(file,cb){
+  var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
+    var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.82))};im.src=fr.result};fr.readAsDataURL(file);
+}
+app.addEventListener('change',function(e){
+  var t=e.target,f=t.files&&t.files[0];if(!f)return;
+  if(t.dataset.up){shrink(f,function(d){var r=ref(t.dataset.up);r[0][r[1]]=d;render()})}
+  if(t.dataset.vf){S.videos[+t.dataset.vf].src='assets/videos/'+f.name;render();alert('Alamat diisi: assets/videos/'+f.name+'\nSalin file '+f.name+' ke folder assets/videos/ proyek Anda.')}
+});
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){alert('Penyimpanan browser penuh (gambar terlalu besar). Gunakan Unduh content.js.');return false}}
+document.getElementById('save').onclick=function(){if(persist())window.open('index.html','_blank')};
+document.getElementById('dl').onclick=function(){
+  var b=new Blob(['/* Isi media pembelajaran. Dibuat lewat admin.html */\nwindow.ROOM_CONTENT = '+JSON.stringify(S,null,2)+';\n'],{type:'text/javascript'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='content.js';a.click();
+};
+document.getElementById('reset').onclick=function(){if(confirm('Hapus perubahan di browser ini dan kembali ke content.js bawaan?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+render();
+})();
+</script>
+</body>
+</html>
